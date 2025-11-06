@@ -33,58 +33,105 @@ export const registerValidation = [
 
 // Login validation
 export const loginValidation = [
-  body('email')
+  body("email")
     .isEmail()
-    .withMessage('Please provide a valid email address')
+    .withMessage("Please provide a valid email address")
     .normalizeEmail(),
-  body('password')
-    .notEmpty()
-    .withMessage('Password is required'),
+  body("password").notEmpty().withMessage("Password is required"),
 ];
 
 // Event validation
 export const eventValidation = [
-  body('title')
+  body("title")
     .trim()
     .notEmpty()
-    .withMessage('Event title is required')
+    .withMessage("Event title is required")
     .isLength({ min: 3, max: 200 })
-    .withMessage('Title must be between 3 and 200 characters'),
-  body('description')
+    .withMessage("Title must be between 3 and 200 characters"),
+  body("description")
     .trim()
     .notEmpty()
-    .withMessage('Event description is required')
+    .withMessage("Event description is required")
     .isLength({ min: 10 })
-    .withMessage('Description must be at least 10 characters'),
-  body('eventDate')
+    .withMessage("Description must be at least 10 characters"),
+  body("eventDate")
     .notEmpty()
-    .withMessage('Event date is required')
+    .withMessage("Event date is required")
     .isISO8601()
-    .withMessage('Please provide a valid date')
+    .withMessage("Please provide a valid date")
     .custom((value) => {
       const eventDate = new Date(value);
       if (eventDate < new Date()) {
-        throw new Error('Event date cannot be in the past');
+        throw new Error("Event date cannot be in the past");
       }
       return true;
     }),
-  body('location')
-    .optional()
-    .trim(),
+  body("location").optional().trim(),
 ];
 
 // Announcement validation
 export const announcementValidation = [
-  body('title')
+  body("title")
     .trim()
     .notEmpty()
-    .withMessage('Announcement title is required')
+    .withMessage("Announcement title is required")
     .isLength({ min: 3, max: 200 })
-    .withMessage('Title must be between 3 and 200 characters'),
-  body('message')
+    .withMessage("Title must be between 3 and 200 characters"),
+  body("message")
     .trim()
     .notEmpty()
-    .withMessage('Announcement message is required')
+    .withMessage("Announcement message is required")
     .isLength({ min: 10 })
-    .withMessage('Message must be at least 10 characters'),
+    .withMessage("Message must be at least 10 characters"),
+];
+
+// Complaint validation
+export const complaintValidation = [
+  body("subject")
+    .trim()
+    .notEmpty()
+    .withMessage("Subject is required")
+    .isLength({ min: 3, max: 200 })
+    .withMessage("Subject must be between 3 and 200 characters"),
+  body("message")
+    .trim()
+    .notEmpty()
+    .withMessage("Message is required")
+    .isLength({ min: 10 })
+    .withMessage("Message must be at least 10 characters"),
+];
+
+// Complaint reply validation
+export const complaintReplyValidation = [
+  body("message")
+    .trim()
+    .notEmpty()
+    .withMessage("Reply message is required")
+    .isLength({ min: 5 })
+    .withMessage("Reply must be at least 5 characters"),
+];
+
+// Service schedule validation
+export const scheduleValidation = [
+  body("title")
+    .trim()
+    .notEmpty()
+    .withMessage("Activity title is required")
+    .isLength({ min: 3, max: 200 })
+    .withMessage("Title must be between 3 and 200 characters"),
+  body("description")
+    .trim()
+    .notEmpty()
+    .withMessage("Description is required")
+    .isLength({ min: 10 })
+    .withMessage("Description must be at least 10 characters"),
+  body("activityDate")
+    .notEmpty()
+    .withMessage("Activity date is required")
+    .isISO8601()
+    .withMessage("Please provide a valid date"),
+  body("status")
+    .optional()
+    .isIn(["COMPLETED", "UPCOMING"])
+    .withMessage("Status must be either COMPLETED or UPCOMING"),
 ];

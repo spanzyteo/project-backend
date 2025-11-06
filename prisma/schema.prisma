@@ -1,8 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// This is your Prisma schema file
 
 generator client {
   provider = "prisma-client-js"
@@ -19,38 +15,41 @@ enum Role {
 }
 
 model User {
-  id             String          @id @default(uuid())
-  email          String          @unique
-  password       String 
-  role           Role            @default(ALUMNI)
-
-  //Personal Information
-  firstName      String
-  lastName       String
-  profileImage   String?
-  bio            String?
-  phone          String?
-
+  id              String    @id @default(uuid())
+  email           String    @unique
+  password        String
+  role            Role      @default(ALUMNI)
+  
+  // Personal Information
+  firstName       String
+  lastName        String
+  profileImage    String?
+  bio             String?
+  phone           String?
+  
   // Academic Information
   graduationYear  Int
   department      String
   degreeProgram   String?
   studentId       String?   @unique
-
+  
   // Professional Information
   currentJob      String?
   company         String?
   location        String?
   linkedinUrl     String?
-
-   // Timestamps
+  
+  // Timestamps
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   
   // Relations
   eventsCreated   Event[]
   announcements   Announcement[]
-
+  complaintsCreated Complaint[] @relation("ComplaintsCreated")
+  repliesCreated  ComplaintReply[] @relation("RepliesCreated")
+  schedulesCreated ServiceSchedule[] @relation("SchedulesCreated")
+  
   @@index([email])
   @@index([graduationYear])
   @@index([department])
@@ -63,7 +62,7 @@ model Event {
   eventDate   DateTime
   location    String?
   imageUrl    String?
-
+  
   // Relations
   createdBy   User      @relation(fields: [createdById], references: [id])
   createdById String
@@ -88,4 +87,69 @@ model Announcement {
   updatedAt   DateTime  @updatedAt
   
   @@index([createdAt])
+}
+
+enum ComplaintStatus {
+  PENDING
+  RESOLVED
+}
+
+model Complaint {
+  id          String          @id @default(uuid())
+  subject     String
+  message     String
+  status      ComplaintStatus @default(PENDING)
+  
+  // Relations
+  createdBy   User            @relation("ComplaintsCreated", fields: [createdById], references: [id])
+  createdById String
+  
+  replies     ComplaintReply[]
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  
+  @@index([createdById])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ComplaintReply {
+  id          String    @id @default(uuid())
+  message     String
+  
+  // Relations
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  complaintId String
+  
+  repliedBy   User      @relation("RepliesCreated", fields: [repliedById], references: [id])
+  repliedById String
+  
+  createdAt   DateTime  @default(now())
+  
+  @@index([complaintId])
+}
+
+enum ActivityStatus {
+  COMPLETED
+  UPCOMING
+}
+
+model ServiceSchedule {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  activityDate DateTime
+  location    String?
+  status      ActivityStatus
+  
+  // Relations
+  createdBy   User      @relation("SchedulesCreated", fields: [createdById], references: [id])
+  createdById String
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@index([activityDate])
+  @@index([status])
 }
